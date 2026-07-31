@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predict the Output — Java Quiz (Set 3: Loops &amp; Arrays)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#111120;
+    --bg-elev:#181829;
+    --surface:#1f1f36;
+    --surface-2:#252542;
+    --border:#31314f;
+    --text:#e7e7f5;
+    --muted:#8c8cae;
+    --accent:#7c9cff;
+    --accent-dim:#4d5fa8;
+    --good:#5fe3a3;
+    --good-bg:rgba(95,227,163,0.10);
+    --bad:#ff7d92;
+    --bad-bg:rgba(255,125,146,0.10);
+    --amber:#ffcb6b;
+    --mono:'JetBrains Mono', 'Courier New', monospace;
+    --sans:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(124,156,255,0.08), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(95,227,163,0.05), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(17,17,32,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .titlebar{ display:flex; align-items:center; gap:8px; padding:10px 20px 0; max-width:900px; margin:0 auto; }
+  .dot{width:11px;height:11px;border-radius:50%;}
+  .dot.red{background:#ff5f56;} .dot.yellow{background:#ffbd2e;} .dot.green{background:#27c93f;}
+  .filename{ margin-left:10px; font-family:var(--mono); font-size:12.5px; color:var(--muted); }
+  .header-main{ max-width:900px; margin:0 auto; padding:10px 20px 16px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .brand h1{ font-size:19px; margin:0; font-weight:800; letter-spacing:-0.01em; }
+  .brand h1 .accent{color:var(--accent);}
+  .brand p{ margin:2px 0 0; color:var(--muted); font-size:12.5px; font-family:var(--mono); }
+  .hud{ display:flex; align-items:center; gap:14px; }
+  .timer{
+    font-family:var(--mono); font-size:22px; font-weight:700;
+    background:var(--surface); border:1px solid var(--border);
+    padding:8px 14px; border-radius:8px; letter-spacing:0.03em;
+    display:flex; align-items:center; gap:8px; min-width:112px; justify-content:center;
+  }
+  .timer .cursor{ width:2px;height:16px;background:var(--accent); animation:blink 1s steps(1) infinite; }
+  .timer.warn{ color:var(--amber); border-color:var(--amber); }
+  .timer.danger{ color:var(--bad); border-color:var(--bad); }
+  @keyframes blink{50%{opacity:0;}}
+  .progress-pill{ font-family:var(--mono); font-size:12.5px; color:var(--muted); background:var(--surface); border:1px solid var(--border); padding:8px 12px; border-radius:8px; }
+  .progress-pill b{color:var(--text);}
+  #submitBtn{
+    font-family:var(--sans); font-weight:700; font-size:14px; color:#0e0e1a;
+    background:var(--accent); border:none; padding:11px 20px; border-radius:8px; cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  #submitBtn:hover{ box-shadow:0 0 0 4px rgba(124,156,255,0.18); }
+  #submitBtn:active{ transform:scale(0.97); }
+  #submitBtn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .wrap{ max-width:900px; margin:0 auto; padding:24px 20px; }
+  .intro{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:26px; font-size:14px; color:var(--muted); line-height:1.6; }
+  .intro b{ color:var(--text); }
+  .intro code{ font-family:var(--mono); color:var(--accent); background:var(--surface-2); padding:1px 6px; border-radius:4px; }
+  #scorePanel{
+    display:none; background:var(--bg-elev); border:1px solid var(--border); border-radius:14px;
+    padding:24px; margin-bottom:30px; font-family:var(--mono); animation:fadeIn .4s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
+  #scorePanel .prompt{ color:var(--muted); font-size:13px; margin-bottom:10px;}
+  #scorePanel .prompt::before{ content:"$ "; color:var(--good); }
+  #scorePanel .bigscore{ font-size:44px; font-weight:700; color:var(--text); }
+  #scorePanel .bigscore span{ color:var(--muted); font-size:22px; }
+  #scorePanel .verdict{ margin-top:6px; font-size:14px; }
+  .verdict.good{ color:var(--good); } .verdict.mid{ color:var(--amber); } .verdict.bad{ color:var(--bad); }
+  #scorePanel .breakdown{ margin-top:16px; display:flex; gap:22px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
+  #scorePanel .breakdown b{ font-size:16px; }
+  .b-correct b{ color:var(--good); } .b-wrong b{ color:var(--bad); } .b-skipped b{ color:var(--amber); }
+  .qcard{ background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:18px; transition:border-color .2s ease, box-shadow .2s ease; }
+  .qcard.correct{ border-color:var(--good); box-shadow:0 0 0 1px var(--good) inset; }
+  .qcard.wrong{ border-color:var(--bad); box-shadow:0 0 0 1px var(--bad) inset; }
+  .qtab{ display:flex; align-items:center; justify-content:space-between; padding:9px 16px; background:var(--surface-2); border-bottom:1px solid var(--border); font-family:var(--mono); font-size:12.5px; color:var(--muted); }
+  .qtab .qnum{ color:var(--accent); font-weight:700; }
+  .qtab .status-badge{ font-family:var(--sans); font-weight:700; font-size:11px; padding:2px 9px; border-radius:20px; display:none; }
+  .qcard.correct .status-badge{ display:inline-block; background:var(--good-bg); color:var(--good); }
+  .qcard.wrong .status-badge{ display:inline-block; background:var(--bad-bg); color:var(--bad); }
+  .code-wrap{ display:flex; }
+  pre.code{ margin:0; padding:14px 18px; font-family:var(--mono); font-size:13px; line-height:1.65; color:#cfd3f2; overflow-x:auto; white-space:pre; flex:1; tab-size:4; }
+  .answer-row{ display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--bg-elev); border-top:1px dashed var(--border); flex-wrap:wrap; }
+  .answer-row .prompt-sym{ font-family:var(--mono); color:var(--good); font-size:14px; }
+  .answer-row label{ font-family:var(--mono); font-size:12.5px; color:var(--muted); white-space:nowrap; }
+  .answer-row input{
+    flex:1; min-width:160px; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    font-family:var(--mono); font-size:13.5px; padding:9px 12px; border-radius:7px; outline:none; transition:border-color .15s ease;
+  }
+  .answer-row input:focus{ border-color:var(--accent); }
+  .qcard.correct input{ border-color:var(--good); color:var(--good); }
+  .qcard.wrong input{ border-color:var(--bad); color:var(--bad); }
+  .correct-answer{ display:none; padding:0 16px 14px; font-family:var(--mono); font-size:12.5px; color:var(--good); }
+  .qcard.wrong .correct-answer{ display:block; }
+  .correct-answer b{ color:var(--muted); font-weight:400; }
+  footer{ max-width:900px; margin:10px auto 0; padding:0 20px; text-align:center; color:var(--muted); font-family:var(--mono); font-size:12px; }
+  @media (max-width:560px){
+    .timer{ font-size:18px; min-width:96px; }
+    .header-main{ flex-direction:column; align-items:flex-start; }
+    .hud{ width:100%; justify-content:space-between; }
+    #submitBtn{ width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titlebar">
+    <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    <div class="filename">JavaOutputQuiz3.java — 30 questions</div>
+  </div>
+  <div class="header-main">
+    <div class="brand">
+      <h1>Predict the <span class="accent">Output</span>() <span style="color:var(--muted); font-size:14px; font-weight:600;">— Loops &amp; Arrays</span></h1>
+      <p>// for · while · do-while · nested loops · 1D &amp; 2D arrays</p>
+    </div>
+    <div class="hud">
+      <div class="progress-pill"><b id="answeredCount">0</b>/30 filled</div>
+      <div class="timer" id="timer"><span id="timerText">60:00</span><span class="cursor"></span></div>
+      <button id="submitBtn">Submit</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="intro">
+    Read each snippet and type <b>exactly what gets printed to the console</b> in the answer box.
+    Spacing doesn't need to be perfect — extra or missing spaces are ignored when checking.
+    For multi-line output (like star patterns), just type each line's content in order.
+    You have <b>60 minutes</b>. The quiz auto-submits when the timer hits zero.
+  </div>
+
+  <div id="scorePanel">
+    <div class="prompt">java OutputQuiz3.java</div>
+    <div class="bigscore"><span id="scoreOutOf">0</span><span> / 30</span></div>
+    <div class="verdict" id="verdictText"></div>
+    <div class="breakdown">
+      <div class="b-correct">Correct: <b id="bCorrect">0</b></div>
+      <div class="b-wrong">Wrong: <b id="bWrong">0</b></div>
+      <div class="b-skipped">Skipped: <b id="bSkipped">0</b></div>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+</div>
+
+<footer>compiled &amp; scored entirely in your browser — nothing is sent anywhere</footer>
+
+<script>
+const questions = [
+{
+  file:"Snippet.java",
+  code:`int sum = 0;
+for(int i = 1; i <= 10; i++){
+    if(i % 3 == 0) sum += i;
+}
+System.out.println(sum);`,
+  answers:["18"]
+},
+{
+  file:"Snippet.java",
+  code:`int count = 0;
+for(int i = 100; i > 0; i /= 2){
+    count++;
+}
+System.out.println(count);`,
+  answers:["7"]
+},
+{
+  file:"Snippet.java",
+  code:`int x = 0;
+for(int i = 0; i < 20; i += 3){
+    x++;
+}
+System.out.println(x);`,
+  answers:["7"]
+},
+{
+  file:"Snippet.java",
+  code:`int product = 1;
+for(int i = 2; i <= 10; i += 2){
+    product *= i;
+}
+System.out.println(product);`,
+  answers:["3840"]
+},
+{
+  file:"Snippet.java",
+  code:`int total = 0;
+for(int i = 1; i <= 100; i++){
+    total += i;
+    if(total > 50) break;
+}
+System.out.println(total);`,
+  answers:["55"]
+},
+{
+  file:"Snippet.java",
+  code:`int a = 2, b = 0;
+for(int i = 0; i < 6; i++){
+    b += a;
+    a++;
+}
+System.out.println(b);`,
+  answers:["27"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 1, sum = 0;
+while(i <= 6){
+    sum += i * i;
+    i++;
+}
+System.out.println(sum);`,
+  answers:["91"]
+},
+{
+  file:"Snippet.java",
+  code:`int n = 45;
+int count = 0;
+while(n > 0){
+    n /= 3;
+    count++;
+}
+System.out.println(count);`,
+  answers:["4"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 10;
+while(i > 0){
+    System.out.print(i + " ");
+    i -= 3;
+}`,
+  answers:["10 7 4 1"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 1, sum = 0;
+while(i < 10){
+    if(i % 2 == 0){
+        i++;
+        continue;
+    }
+    sum += i;
+    i++;
+}
+System.out.println(sum);`,
+  answers:["25"]
+},
+{
+  file:"Snippet.java",
+  code:`int x = 1;
+while(x < 50){
+    x *= 2;
+}
+System.out.println(x);`,
+  answers:["64"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 0, sum = 0;
+while(i < 5){
+    int j = 0;
+    while(j < 3){
+        sum++;
+        j++;
+    }
+    i++;
+}
+System.out.println(sum);`,
+  answers:["15"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 1;
+int sum = 0;
+do{
+    sum += i;
+    i++;
+} while(i <= 5);
+System.out.println(sum);`,
+  answers:["15"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 10;
+do{
+    System.out.print(i + " ");
+    i++;
+} while(i < 10);`,
+  answers:["10"]
+},
+{
+  file:"Snippet.java",
+  code:`int i = 0, count = 0;
+do{
+    count++;
+    i += 2;
+} while(i < 10);
+System.out.println(count);`,
+  answers:["5"]
+},
+{
+  file:"Snippet.java",
+  code:`int n = 1, sum = 0;
+do{
+    sum += n * n;
+    n++;
+} while(n <= 4);
+System.out.println(sum);`,
+  answers:["30"]
+},
+{
+  file:"Snippet.java",
+  code:`for(int i = 1; i <= 3; i++){
+    for(int j = 1; j <= 3; j++){
+        System.out.print(i * j + " ");
+    }
+}`,
+  answers:["1 2 3 2 4 6 3 6 9"]
+},
+{
+  file:"Snippet.java",
+  code:`int count = 0;
+for(int i = 1; i <= 5; i++){
+    for(int j = i; j <= 5; j++){
+        count++;
+    }
+}
+System.out.println(count);`,
+  answers:["15"]
+},
+{
+  file:"Snippet.java",
+  code:`int sum = 0;
+for(int i = 1; i <= 4; i++){
+    for(int j = 1; j <= 4; j++){
+        if(j > i) break;
+        sum += j;
+    }
+}
+System.out.println(sum);`,
+  answers:["20"]
+},
+{
+  file:"Snippet.java",
+  code:`int x = 0;
+for(int i = 0; i < 4; i++){
+    for(int j = 0; j < 4; j++){
+        if(i == j) continue;
+        x++;
+    }
+}
+System.out.println(x);`,
+  answers:["12"]
+},
+{
+  file:"Snippet.java",
+  code:`int count = 0;
+for(int i = 1; i <= 5; i++){
+    for(int j = 1; j <= i; j++){
+        for(int k = 1; k <= j; k++){
+            count++;
+        }
+    }
+}
+System.out.println(count);`,
+  answers:["35"]
+},
+{
+  file:"Snippet.java",
+  code:`int rows = 4;
+for(int i = 1; i <= rows; i++){
+    for(int j = 1; j <= i; j++){
+        System.out.print("*");
+    }
+    System.out.println();
+}`,
+  answers:["* ** *** ****"]
+},
+{
+  file:"Snippet.java",
+  code:`int[] arr = {4, 8, 15, 16, 23, 42};
+int max = arr[0];
+for(int i = 1; i < arr.length; i++){
+    if(arr[i] > max) max = arr[i];
+}
+System.out.println(max);`,
+  answers:["42"]
+},
+{
+  file:"Snippet.java",
+  code:`int[] arr = {5, 3, 9, 1, 7};
+int min = arr[0];
+for(int x : arr){
+    if(x < min) min = x;
+}
+System.out.println(min);`,
+  answers:["1"]
+},
+{
+  file:"Snippet.java",
+  code:`int[] arr = {1,2,3,4,5,6,7,8,9,10};
+int evenCount = 0;
+for(int x : arr){
+    if(x % 2 == 0) evenCount++;
+}
+System.out.println(evenCount);`,
+  answers:["5"]
+},
+{
+  file:"Snippet.java",
+  code:`int[] arr = new int[5];
+for(int i = 0; i < arr.length; i++){
+    arr[i] = i * i;
+}
+int sum = 0;
+for(int x : arr) sum += x;
+System.out.println(sum);`,
+  answers:["30"]
+},
+{
+  file:"Snippet.java",
+  code:`int[][] a = new int[3][3];
+for(int i = 0; i < 3; i++){
+    for(int j = 0; j < 3; j++){
+        a[i][j] = i + j;
+    }
+}
+System.out.println(a[2][1]);`,
+  answers:["3"]
+},
+{
+  file:"Snippet.java",
+  code:`int[][] a = {{2,4},{6,8},{10,12}};
+int sum = 0;
+for(int i = 0; i < a.length; i++){
+    for(int j = 0; j < a[i].length; j++){
+        sum += a[i][j];
+    }
+}
+System.out.println(sum);`,
+  answers:["42"]
+},
+{
+  file:"Snippet.java",
+  code:`int[][] mat = {{1,2,3},{4,5,6},{7,8,9}};
+int sum = 0;
+for(int i = 0; i < 3; i++){
+    sum += mat[i][2-i];
+}
+System.out.println(sum);`,
+  answers:["15"]
+},
+{
+  file:"Snippet.java",
+  code:`int[][] a = {{1,2,3},{4,5,6}};
+for(int j = 0; j < 3; j++){
+    for(int i = 0; i < 2; i++){
+        System.out.print(a[i][j] + " ");
+    }
+}`,
+  answers:["1 4 2 5 3 6"]
+}
+];
+
+const quizEl = document.getElementById('quiz');
+
+questions.forEach((q, idx) => {
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.id = 'card-' + idx;
+
+  const num = String(idx + 1).padStart(2, '0');
+
+  card.innerHTML = `
+    <div class="qtab">
+      <span><span class="qnum">Q${num}</span> · ${q.file}</span>
+      <span class="status-badge"></span>
+    </div>
+    <div class="code-wrap"><pre class="code"></pre></div>
+    <div class="answer-row">
+      <span class="prompt-sym">&gt;</span>
+      <label for="input-${idx}">Output:</label>
+      <input type="text" id="input-${idx}" autocomplete="off" spellcheck="false" placeholder="type what gets printed...">
+    </div>
+    <div class="correct-answer"><b>Expected:</b> <span class="answer-text"></span></div>
+  `;
+
+  card.querySelector('pre.code').textContent = q.code;
+  card.querySelector('.answer-text').textContent = q.answers[0];
+  quizEl.appendChild(card);
+});
+
+const answeredCountEl = document.getElementById('answeredCount');
+quizEl.addEventListener('input', () => {
+  const filled = questions.filter((_, i) => document.getElementById('input-' + i).value.trim() !== '').length;
+  answeredCountEl.textContent = filled;
+});
+
+function normalize(str){
+  return str.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+function isCorrect(idx){
+  const val = normalize(document.getElementById('input-' + idx).value);
+  return questions[idx].answers.some(a => normalize(a) === val);
+}
+
+let secondsLeft = 60 * 60;
+const timerText = document.getElementById('timerText');
+const timerBox = document.getElementById('timer');
+let submitted = false;
+
+function renderTimer(){
+  const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+  const s = (secondsLeft % 60).toString().padStart(2, '0');
+  timerText.textContent = m + ':' + s;
+  timerBox.classList.toggle('warn', secondsLeft <= 300 && secondsLeft > 60);
+  timerBox.classList.toggle('danger', secondsLeft <= 60);
+}
+renderTimer();
+
+const tick = setInterval(() => {
+  if (submitted) { clearInterval(tick); return; }
+  secondsLeft--;
+  renderTimer();
+  if (secondsLeft <= 0) {
+    clearInterval(tick);
+    submitQuiz(true);
+  }
+}, 1000);
+
+document.getElementById('submitBtn').addEventListener('click', () => submitQuiz(false));
+
+function submitQuiz(auto){
+  if (submitted) return;
+  submitted = true;
+  clearInterval(tick);
+  document.getElementById('submitBtn').disabled = true;
+
+  let correctCount = 0, wrongCount = 0, skippedCount = 0;
+
+  questions.forEach((q, idx) => {
+    const card = document.getElementById('card-' + idx);
+    const input = document.getElementById('input-' + idx);
+    const val = input.value.trim();
+    input.disabled = true;
+
+    if (val === '') {
+      skippedCount++;
+      card.classList.add('wrong');
+    } else if (isCorrect(idx)) {
+      correctCount++;
+      card.classList.add('correct');
+    } else {
+      wrongCount++;
+      card.classList.add('wrong');
+    }
+  });
+
+  document.getElementById('scoreOutOf').textContent = correctCount;
+  document.getElementById('bCorrect').textContent = correctCount;
+  document.getElementById('bWrong').textContent = wrongCount;
+  document.getElementById('bSkipped').textContent = skippedCount;
+
+  const verdict = document.getElementById('verdictText');
+  const pct = correctCount / questions.length;
+  verdict.className = 'verdict';
+  if (auto) {
+    verdict.textContent = '// time\'s up — auto-submitted';
+  } else if (pct >= 0.85) {
+    verdict.textContent = '// exit code 0 — strong run';
+    verdict.classList.add('good');
+  } else if (pct >= 0.5) {
+    verdict.textContent = '// partial pass — revisit the ones you missed';
+    verdict.classList.add('mid');
+  } else {
+    verdict.textContent = '// exit code 1 — trace through the wrong ones again';
+    verdict.classList.add('bad');
+  }
+
+  const panel = document.getElementById('scorePanel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
